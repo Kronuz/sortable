@@ -254,10 +254,18 @@ struct Rng {
 	std::uint64_t u64() { return g(); }
 	std::int64_t i64() { return static_cast<std::int64_t>(g()); }
 	// Log-uniform magnitude: every bit length is as likely as any other.
-	std::uint64_t magnitude() { return g() >> (g() % 64); }
+	std::uint64_t magnitude() {
+		const auto bits = g();
+		const auto shift = g() % 64;
+		return bits >> shift;
+	}
 	double dbl() { return std::bit_cast<double>(g()); }
 	double scaled() {  // an integer-valued or short-fraction double of any magnitude
-		return std::ldexp(static_cast<double>(g() >> (g() % 64)), static_cast<int>(g() % 140) - 70) * ((g() & 1) ? -1 : 1);
+		const auto bits = g();
+		const auto shift = g() % 64;
+		const auto exponent = static_cast<int>(g() % 140) - 70;
+		const auto sign = (g() & 1) ? -1 : 1;
+		return std::ldexp(static_cast<double>(bits >> shift), exponent) * sign;
 	}
 };
 
